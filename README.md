@@ -29,7 +29,7 @@ npm run build:check  # type-check + build + SEO audit of every page
 
 ### Before going live — owner checklist
 
-Everything business-related lives in **`src/config/site.ts`** (name, address, phone, hours, coordinates, social links). Change it once and the header, footer, JSON-LD, `llms.txt` and contact page all update.
+Business details live in **`src/config/site.ts`** (name, address, hours, coordinates, social links). Phone, WhatsApp and Viber numbers are edited in the CMS → *Contact numbers*. Change it once and the header, footer, JSON-LD, `llms.txt` and contact page all update.
 
 - [ ] `foundedYear` — the real year the workshop opened (drives "X+ years" everywhere)
 - [ ] `hours` — confirm Sun–Fri 7:00–19:00, Saturday closed (also edit `hoursText` in `src/i18n/ui.ts`)
@@ -53,6 +53,7 @@ The site uses **[Pages CMS](https://pagescms.org)**, a free editor that works on
 ### What you can edit
 | In the CMS menu | What it changes | File |
 | --- | --- | --- |
+| **Contact numbers** | Phone, WhatsApp and Viber numbers, used by every Call/WhatsApp button, the footer, contact page, FAQ answers, Google data and `llms.txt`. Type them as you normally would (`9821567447`, `061-531234`); invalid numbers are rejected | `src/data/cms/contact.json` |
 | **Recondition bikes** | Each listing: photos, price, year, km, engine cc, colour, papers, status (Available / Reserved / Sold), English + Nepali text | `src/content/bikes/*.md` |
 | **Home: stats** | The numbers strip (`16+ years`, `15,000+ bikes serviced`, …) and their English/Nepali labels. `{years}+` = auto-calculated from the opening year | `src/data/cms/stats.json` |
 | **Home: customer reviews** | Review cards | `src/data/cms/reviews.json` |
@@ -101,7 +102,7 @@ listed: 2026-12-01
 English description goes here.
 ```
 
-`npm run images` re-renders the 3D posters. For the sample bike/gallery photos it only creates files that are **missing**, so it never overwrites real uploads.
+`npm run images` re-renders the 3D posters (`npm run images -- --og-only` only rebuilds the social-share card). For the sample bike/gallery photos it only creates files that are **missing**, so it never overwrites real uploads.
 
 ---
 

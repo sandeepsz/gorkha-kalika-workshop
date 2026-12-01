@@ -1,16 +1,48 @@
 /**
  * Single source of truth for business details (NAP = Name, Address, Phone).
  * Every page, the footer, JSON-LD and llms.txt read from here — edit once, updates everywhere.
+ *
+ * Phone / WhatsApp / Viber numbers are edited in the CMS ("Contact numbers") → src/data/cms/contact.json.
  */
+import contactJson from '@/data/cms/contact.json';
+
+/**
+ * Accepts what people naturally type: "9821567447", "982-1567447", "+977 9821567447", "061-531234".
+ * Returns the national number without leading 0 (e.g. "9821567447" or "61531234").
+ */
+function nationalNumber(raw: unknown, field: string, mobileOnly: boolean): string {
+  const digits = String(raw ?? '').replace(/[^0-9]/g, '').replace(/^977/, '').replace(/^0+/, '');
+  const ok = mobileOnly ? /^9\d{9}$/.test(digits) : /^(9\d{9}|[1-8]\d{6,8})$/.test(digits);
+  if (!ok) {
+    throw new Error(
+      `[cms] src/data/cms/contact.json → "${field}" = "${raw}" is not a valid Nepali ${mobileOnly ? 'mobile number (10 digits starting with 9, e.g. 9821567447)' : 'phone number (mobile like 9821567447 or landline like 061-531234)'}.`,
+    );
+  }
+  return digits;
+}
+const PHONE = nationalNumber(contactJson.phone, 'phone', false);
+const WHATSAPP = nationalNumber(contactJson.whatsapp || contactJson.phone, 'whatsapp', true);
+const VIBER = nationalNumber(contactJson.viber || contactJson.whatsapp || contactJson.phone, 'viber', true);
+/** "9821567447" → "+977-9821567447"; landline "61531234" → "+977-61-531234" */
+const intl = (n: string) => (n.startsWith('9') ? `+977-${n}` : `+977-${n.slice(0, 2)}-${n.slice(2)}`);
+/** How the number is written locally: mobile "9821567447", landline "061-531234" */
+const local = (n: string) => (n.startsWith('9') ? n : `0${n.slice(0, 2)}-${n.slice(2)}`);
+
 export const SITE = {
   name: 'Gorkha Kalika Workshop and Recondition House',
   shortName: 'Gorkha Kalika Workshop',
   nameNe: 'गोरखा कालिका वर्कसप एण्ड रिकन्डिसन हाउस',
   foundedYear: 2010, // TODO(owner): replace with the real year the workshop opened
-  phone: '+977-9821567447',
-  phoneHref: 'tel:+9779821567447',
-  whatsapp: '9779821567447', // international format, digits only
-  viber: '+9779821567447',
+  /** "+977-9821567447" — used in the footer, JSON-LD and llms.txt */
+  phone: intl(PHONE),
+  /** Local style for body text, e.g. "9821567447" */
+  phoneLocal: local(PHONE),
+  phoneHref: `tel:+977${PHONE}`,
+  /** wa.me format: country code + number, digits only */
+  whatsapp: `977${WHATSAPP}`,
+  whatsappLocal: WHATSAPP,
+  viber: `+977${VIBER}`,
+  viberLocal: VIBER,
   email: '', // optional — leave empty if none
   address: {
     street: 'Nayabazar (300 m above Prithvi Chowk, opposite CIT)',

@@ -82,9 +82,16 @@ async function shot(query, name, w, h) {
   return buf;
 }
 
+// `npm run images -- --og-only` → only re-compose the Open Graph card from the existing hero poster.
+const ogOnly = process.argv.includes('--og-only');
+let heroBuf, heroMime = 'image/png';
+if (ogOnly) {
+  heroBuf = await readFile(path.join(outDir, 'poster-hero.jpg'));
+  heroMime = 'image/jpeg';
+} else {
 console.log('› rendering posters…');
 // deviceScaleFactor 2 → output is 2× the viewport (e.g. 1600×1200)
-const heroBuf = await shot('scene=hero', 'poster-hero', 800, 600);
+heroBuf = await shot('scene=hero', 'poster-hero', 800, 600);
 await shot('scene=switch-motorcycle', 'poster-motorcycle', 800, 600);
 await shot('scene=switch-scooter', 'poster-scooter', 800, 600);
 for (const s of [0, 1, 2, 3]) await shot(`scene=steps&stage=${s}`, `poster-step-${s}`, 720, 600);
@@ -107,6 +114,7 @@ const photos = [
   ['model=scooter&color=%23f2c200&rot=0.4&explode=0.8&cam=2.6,1.5,3.4', 'gallery/scooter-panels'],
 ];
 for (const [q, name] of photos) await shot(`scene=photo&${q}`, name, 800, 600);
+}
 
 console.log('› composing Open Graph card…');
 const font = (f) => readFile(path.join(root, 'node_modules/@fontsource', f)).then((b) => b.toString('base64'));
@@ -130,9 +138,9 @@ h1{font-family:T;font-size:104px;line-height:.86;margin:10px 0 18px;text-transfo
 .p b{color:#ff7a1a}
 .bar{position:absolute;left:0;bottom:0;width:100%;height:10px;background:linear-gradient(90deg,#ff7a1a,#ffb067)}
 </style></head><body>
-<img src="data:image/png;base64,${heroBuf.toString('base64')}">
+<img src="data:${heroMime};base64,${heroBuf.toString('base64')}">
 <div class="t"><div class="e">NAYABAZAR · POKHARA</div><h1>Gorkha Kalika Workshop</h1><div class="ne">बाइक मर्मत · सर्भिसिङ · रिकन्डिसन</div></div>
-<div class="p">Repair · Servicing · Recondition bikes &nbsp;<b>+977-9821567447</b></div><div class="bar"></div>
+<div class="p">Repair · Servicing · Recondition bikes &nbsp;<b>Book on WhatsApp</b></div><div class="bar"></div>
 </body></html>`);
 await og.waitForTimeout(300);
 await sharp(await og.screenshot({ type: 'png' })).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(root, 'public/og-image.jpg'));

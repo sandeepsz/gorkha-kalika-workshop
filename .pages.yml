@@ -20,6 +20,27 @@ media:
     rename: safe
 
 content:
+  # ------------------------------------------------------------------ contact numbers
+  - name: contact
+    label: Contact numbers (phone, WhatsApp, Viber)
+    type: file
+    path: src/data/cms/contact.json
+    fields:
+      - name: phone
+        label: Phone number (for "Call")
+        type: string
+        required: true
+        description: 'Mobile like 9821567447, or landline like 061-531234. No need to type +977. Shown in the footer, contact page, Google data and every Call button.'
+      - name: whatsapp
+        label: WhatsApp number
+        type: string
+        required: true
+        description: 'Mobile number with WhatsApp, e.g. 9821567447. Used by every WhatsApp / "Book a Service" / "Ask on WhatsApp" button.'
+      - name: viber
+        label: Viber number
+        type: string
+        description: Leave empty to use the WhatsApp number.
+
   # ------------------------------------------------------------------ bikes
   - name: bikes
     label: Recondition bikes

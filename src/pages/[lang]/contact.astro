@@ -4,7 +4,7 @@ import PageHero from '@/components/PageHero.astro';
 import Icon from '@/components/Icon.astro';
 import BookButton from '@/components/BookButton.astro';
 import { SITE, viberLink, waLink } from '@/config/site';
-import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { lp, staticLangPaths, toNeDigits, type Lang } from '@/i18n/utils';
 import { useT } from '@/i18n/ui';
 
 export const getStaticPaths = staticLangPaths;
@@ -15,7 +15,7 @@ const a = SITE.address;
 const c = ne
   ? {
       title: 'सम्पर्क र नक्सा | गोरखा कालिका वर्कसप, पोखरा',
-      desc: 'नयाँबजार, पोखरा (पृथ्वीचोकभन्दा ३०० मि. माथि, CIT अगाडि)। फोन, ह्वाट्सएप, भाइबर ९८२१५६७४४७। आइत–शुक्र बिहान ७–बेलुका ७।',
+      desc: `नयाँबजार, पोखरा (पृथ्वीचोकभन्दा ३०० मि. माथि, CIT अगाडि)। फोन, ह्वाट्सएप, भाइबर ${toNeDigits(SITE.whatsappLocal)}। आइत–शुक्र बिहान ७–बेलुका ७।`,
       eyebrow: 'सम्पर्क',
       h1: 'गोरखा कालिका वर्कसपमा सम्पर्क गर्नुहोस्',
       lead: 'फोन गर्नुहोस्, म्यासेज पठाउनुहोस् वा सिधै वर्कसपमा आउनुहोस्।',
@@ -28,7 +28,7 @@ const c = ne
     }
   : {
       title: 'Contact & Map | Gorkha Kalika Workshop, Pokhara',
-      desc: 'Nayabazar, Pokhara (300 m above Prithvi Chowk, opposite CIT). Call, WhatsApp or Viber +977-9821567447. Open Sun–Fri 7 AM – 7 PM.',
+      desc: `Nayabazar, Pokhara (300 m above Prithvi Chowk, opposite CIT). Call, WhatsApp or Viber ${SITE.phone}. Open Sun–Fri 7 AM – 7 PM.`,
       eyebrow: 'Contact',
       h1: 'Contact Gorkha Kalika Workshop',
       lead: 'Call, message or just ride in — we are easy to find in Nayabazar.',
@@ -41,8 +41,8 @@ const c = ne
     };
 const channels = [
   { href: SITE.phoneHref, icon: 'phone' as const, label: t.call, value: SITE.phone, cls: 'text-accent' },
-  { href: waLink(c.hello), icon: 'whatsapp' as const, label: t.whatsapp, value: '9821567447', cls: 'text-whatsapp', ext: true },
-  { href: viberLink, icon: 'viber' as const, label: t.viber, value: '9821567447', cls: 'text-[#a597ff]' },
+  { href: waLink(c.hello), icon: 'whatsapp' as const, label: t.whatsapp, value: ne ? toNeDigits(SITE.whatsappLocal) : SITE.whatsappLocal, cls: 'text-whatsapp', ext: true },
+  { href: viberLink, icon: 'viber' as const, label: t.viber, value: ne ? toNeDigits(SITE.viberLocal) : SITE.viberLocal, cls: 'text-[#a597ff]' },
   { href: SITE.directionsUrl, icon: 'pin' as const, label: t.directions, value: 'Google Maps', cls: 'text-accent', ext: true },
 ];
 ---
