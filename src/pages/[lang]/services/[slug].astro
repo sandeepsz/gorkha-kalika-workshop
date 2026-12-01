@@ -1,0 +1,85 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import BookButton from '@/components/BookButton.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config/site';
+import { services, type Service } from '@/data/services';
+import { LANGS, fmtNPR, lp, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { abs, serviceLD } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => services.map((service) => ({ params: { lang, slug: service.slug }, props: { service } })));
+}
+const { service } = Astro.props as { service: Service };
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const s = service[lang];
+const path = `/services/${service.slug}/`;
+const L = ne
+  ? { includes: 'के–के समावेश छ', price: 'मूल्य', time: 'लाग्ने समय', why: 'किन हामी?', faq: 'यो सेवाबारे प्रश्न', more: 'अन्य सेवाहरू', from: `${fmtNPR(service.priceFrom, lang)} देखि`, eyebrow: 'सेवा · पोखरा' }
+  : { includes: 'What is included', price: 'Price', time: 'Time needed', why: 'Why riders choose us', faq: 'Questions about this service', more: 'Other services', from: `From ${fmtNPR(service.priceFrom, lang)}`, eyebrow: 'Service · Pokhara' };
+const others = services.filter((x) => x.slug !== service.slug).slice(0, 3);
+const ld = serviceLD(
+  { name: s.name, description: s.metaDesc, serviceType: service.serviceType, url: abs(lp(lang, path), Astro.site!), priceFrom: service.priceFrom, lang },
+  Astro.site!,
+);
+---
+<Base lang={lang} title={s.metaTitle} description={s.metaDesc} path={path}
+  crumbs={[{ name: t.nav.services, path: lp(lang, '/services/') }, { name: s.name, path: lp(lang, path) }]} jsonLd={[ld]}>
+  <PageHero eyebrow={L.eyebrow} title={s.h1} lead={s.intro}>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <BookButton lang={lang}>{t.book}</BookButton>
+      <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{t.callNow}</a>
+    </div>
+  </PageHero>
+
+  <div class="container-x grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+    <section aria-labelledby="inc-h" class="card p-6 sm:p-8">
+      <h2 id="inc-h" class="text-4xl">{L.includes}</h2>
+      <ul class="mt-5 grid gap-3">
+        {s.includes.map((x) => <li class="flex gap-3"><Icon name="check" class="mt-1 h-5 w-5 shrink-0 text-ok" /><span>{x}</span></li>)}
+      </ul>
+    </section>
+    <div class="grid content-start gap-5">
+      <section aria-labelledby="price-h" class="card p-6">
+        <h2 id="price-h" class="text-3xl">{L.price}</h2>
+        <p class="mt-1 font-display text-4xl text-accent">{L.from}</p>
+        <p class="mt-2 text-sm text-muted">{s.priceNote}</p>
+      </section>
+      <section aria-labelledby="time-h" class="card p-6">
+        <h2 id="time-h" class="text-3xl">{L.time}</h2>
+        <p class="mt-2 flex gap-2 text-muted"><Icon name="clock" class="mt-1 h-5 w-5 shrink-0 text-accent" />{s.duration}</p>
+      </section>
+    </div>
+  </div>
+
+  <section aria-labelledby="why-h" class="container-x mt-14">
+    <h2 id="why-h" class="h-section">{L.why}</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+      {s.why.map((x) => <li class="card flex items-start gap-3 p-5 font-bold"><Icon name="shield" class="h-6 w-6 shrink-0 text-accent" />{x}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="sfaq-h" class="container-x mt-14">
+    <h2 id="sfaq-h" class="h-section">{L.faq}</h2>
+    <dl class="mt-6 grid gap-4">
+      {s.faqs.map((f) => (
+        <div class="card p-6">
+          <dt class="text-lg font-bold">{f.q}</dt>
+          <dd class="mt-2 text-muted">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section aria-labelledby="more-h" class="container-x mt-14">
+    <h2 id="more-h" class="h-section">{L.more}</h2>
+    <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {others.map((o) => <ServiceCard service={o} lang={lang} />)}
+    </div>
+  </section>
+</Base>

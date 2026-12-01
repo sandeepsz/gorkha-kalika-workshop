@@ -1,0 +1,34 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Img from '@/components/Img.astro';
+import Placeholder from '@/components/Placeholder.astro';
+import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { galleryShowSample, getGallery } from '@/data/cms';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const gallery = getGallery(lang);
+const c = ne
+  ? { title: 'ग्यालरी | गोरखा कालिका वर्कसप, पोखरा', desc: 'गोरखा कालिका वर्कसप, नयाँबजार पोखराको मर्मत, सर्भिसिङ, इन्जिन ओभरहल, पेन्टिङ र रिकन्डिसन बाइकका फोटोहरू।', eyebrow: 'ग्यालरी', h1: 'वर्कसपका तस्बिरहरू', lead: 'हाम्रो काम, हाम्रा बाइक — पोखराको नयाँबजारबाट।' }
+  : { title: 'Workshop Gallery | Gorkha Kalika, Pokhara', desc: 'Photos of repairs, servicing, engine overhauls, paint jobs and recondition bikes at Gorkha Kalika Workshop, Nayabazar, Pokhara.', eyebrow: 'Gallery', h1: 'Inside the Workshop', lead: 'Our work and our bikes — straight from Nayabazar, Pokhara.' };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/gallery/" crumbs={[{ name: t.nav.gallery, path: lp(lang, '/gallery/') }]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead}>{galleryShowSample && <Placeholder lang={lang} class="mt-5" />}</PageHero>
+  <section class="container-x">
+    <h2 class="sr-only">{c.h1}</h2>
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {gallery.map((g, i) => (
+        <li>
+          <figure class="card overflow-hidden">
+            <Img src={g.src} alt={g.alt} priority={i === 0} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" widths={[380, 560, 800]} class="aspect-[4/3] h-auto w-full object-cover" />
+            {g.caption && <figcaption class="px-5 py-4 text-sm text-muted">{g.caption}</figcaption>}
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

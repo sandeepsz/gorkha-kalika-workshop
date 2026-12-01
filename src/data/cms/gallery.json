@@ -1,0 +1,68 @@
+{
+  "showSampleBadge": true,
+  "items": [
+    {
+      "image": "/gallery/engine-strip.jpg",
+      "alt_en": "Motorcycle stripped down into parts for an engine overhaul in Pokhara",
+      "alt_ne": "पोखरामा इन्जिन ओभरहलका लागि पार्टस–पार्टस खोलिएको मोटरसाइकल",
+      "caption_en": "Engine overhaul: every part cleaned, measured and checked.",
+      "caption_ne": "इन्जिन ओभरहल: हरेक पार्टस सफा गरी नापेर जाँचिन्छ।"
+    },
+    {
+      "image": "/gallery/side-profile.jpg",
+      "alt_en": "Side view of a freshly serviced orange motorcycle",
+      "alt_ne": "भर्खरै सर्भिसिङ गरिएको सुन्तला रङको मोटरसाइकल, साइडबाट",
+      "caption_en": "Fresh out of a full service.",
+      "caption_ne": "फुल सर्भिसिङपछि तयार।"
+    },
+    {
+      "image": "/gallery/scooter-service.jpg",
+      "alt_en": "Blue scooter after CVT and brake servicing",
+      "alt_ne": "CVT र ब्रेक सर्भिसिङपछिको निलो स्कुटर",
+      "caption_en": "Scooter CVT and brake service.",
+      "caption_ne": "स्कुटरको CVT र ब्रेक सर्भिसिङ।"
+    },
+    {
+      "image": "/gallery/scooter-panels.jpg",
+      "alt_en": "Yellow scooter body panels removed for denting and painting",
+      "alt_ne": "डेन्टिङ–पेन्टिङका लागि खोलिएका पहेँलो स्कुटरका बडी प्यानल",
+      "caption_en": "Body panels off for denting and painting.",
+      "caption_ne": "डेन्टिङ–पेन्टिङका लागि बडी प्यानल खोलिँदै।"
+    },
+    {
+      "image": "/gallery/rear-detail.jpg",
+      "alt_en": "Rear wheel, chain and exhaust of a red motorcycle",
+      "alt_ne": "रातो मोटरसाइकलको पछाडिको चक्का, चेन र साइलेन्सर",
+      "caption_en": "New chain-sprocket kit fitted.",
+      "caption_ne": "नयाँ चेन–स्प्रोकेट सेट जडान।"
+    },
+    {
+      "image": "/gallery/top-view.jpg",
+      "alt_en": "Top view of a black motorcycle showing tank and handlebar",
+      "alt_ne": "माथिबाट देखिएको कालो मोटरसाइकलको ट्याङ्की र ह्यान्डल",
+      "caption_en": "Recondition bike, inspected and ready for sale.",
+      "caption_ne": "जाँचिएको रिकन्डिसन बाइक, बिक्रीका लागि तयार।"
+    },
+    {
+      "image": "/gallery/step-0.jpg",
+      "alt_en": "Mechanic diagnosing a motorcycle with a scanner light",
+      "alt_ne": "स्क्यानर बत्तीले मोटरसाइकल जाँच गरिँदै",
+      "caption_en": "Step 1 — diagnosis before any work starts.",
+      "caption_ne": "चरण १ — काम सुरु गर्नुअघि जाँच।"
+    },
+    {
+      "image": "/gallery/step-2.jpg",
+      "alt_en": "Motorcycle on a test ride after repair",
+      "alt_ne": "मर्मतपछि टेस्ट राइडमा मोटरसाइकल",
+      "caption_en": "Step 3 — test ride after every repair.",
+      "caption_ne": "चरण ३ — हरेक मर्मतपछि टेस्ट राइड।"
+    },
+    {
+      "image": "/gallery/step-3.jpg",
+      "alt_en": "Repaired motorcycle ready for delivery to its owner",
+      "alt_ne": "मालिकलाई हस्तान्तरणका लागि तयार मर्मत गरिएको मोटरसाइकल",
+      "caption_en": "Step 4 — ready for delivery.",
+      "caption_ne": "चरण ४ — हस्तान्तरणका लागि तयार।"
+    }
+  ]
+}

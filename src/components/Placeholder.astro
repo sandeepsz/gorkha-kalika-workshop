@@ -1,0 +1,10 @@
+---
+/** Visible marker for sample content the owner must replace. */
+import type { Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = '' } = Astro.props;
+---
+<p class={`inline-flex items-center gap-1.5 rounded-full border border-dashed border-accent/60 px-3 py-1 text-xs font-bold text-accent ${cls}`}>
+  <span aria-hidden="true">⚠</span>{useT(lang).placeholderNote}
+</p>

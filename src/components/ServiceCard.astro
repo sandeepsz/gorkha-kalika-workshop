@@ -1,0 +1,19 @@
+---
+import type { Service } from '@/data/services';
+import { lp, fmtNPR, type Lang } from '@/i18n/utils';
+import Icon from './Icon.astro';
+interface Props { service: Service; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { service, lang, headingLevel: H = 'h3' } = Astro.props;
+const s = service[lang];
+---
+<article class="card group relative flex flex-col p-6 transition-colors hover:border-accent/70">
+  <span class="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent"><Icon name={service.icon} class="h-6 w-6" /></span>
+  <H class="text-3xl">
+    <a href={lp(lang, `/services/${service.slug}/`)} class="after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:outline-none group-focus-within:text-accent">{s.name}</a>
+  </H>
+  <p class="mt-2 flex-1 text-sm text-muted">{s.short}</p>
+  <p class="mt-5 flex items-center justify-between text-sm">
+    <span class="font-bold text-steel">{lang === 'ne' ? `${fmtNPR(service.priceFrom, lang)} देखि` : `From ${fmtNPR(service.priceFrom, lang)}`}</span>
+    <Icon name="arrow" class="h-5 w-5 text-accent transition-transform group-hover:translate-x-1" />
+  </p>
+</article>

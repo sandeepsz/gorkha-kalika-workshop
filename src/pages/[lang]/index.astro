@@ -1,0 +1,296 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Img from '@/components/Img.astro';
+import Icon from '@/components/Icon.astro';
+import BookButton from '@/components/BookButton.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import BikeCard from '@/components/BikeCard.astro';
+import Placeholder from '@/components/Placeholder.astro';
+import ThreeStage, { ModelSwitcher } from '@/components/three/ThreeStage';
+import { SITE, YEARS_IN_BUSINESS } from '@/config/site';
+import { services } from '@/data/services';
+import { faqs } from '@/data/faq';
+import { getReviews, getStats, reviewsShowSample, statsShowSample } from '@/data/cms';
+import { lp, staticLangPaths, toNeDigits, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import posterHero from '@/assets/generated/poster-hero.jpg';
+import posterMoto from '@/assets/generated/poster-motorcycle.jpg';
+import posterScooter from '@/assets/generated/poster-scooter.jpg';
+import posterSteps from '@/assets/generated/poster-step-1.jpg';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+
+const c = ne
+  ? {
+      title: 'पोखरा बाइक मर्मत र रिकन्डिसन बाइक | गोरखा कालिका',
+      desc: 'नयाँबजार, पोखरामा बाइक र स्कुटर मर्मत, सर्भिसिङ, इन्जिन ओभरहल, डेन्टिङ–पेन्टिङ र रिकन्डिसन बाइक किनबेच। होन्डा, बजाज, पल्सर, यामाहा। ९८२१५६७४४७',
+      eyebrow: 'नयाँबजार · पोखरा',
+      h1a: 'पोखराको भरपर्दो',
+      h1b: 'बाइक मर्मत वर्कसप',
+      lead: `मोटरसाइकल र स्कुटर मर्मत, सर्भिसिङ, इन्जिन ओभरहल र रिकन्डिसन बाइक — ${toNeDigits(YEARS_IN_BUSINESS)}+ वर्षको अनुभव, इमानदार मूल्य।`,
+      callCta: 'फोन गर्नुहोस्',
+      chips: ['सोही दिन सर्भिसिङ', 'सक्कली पार्टस', 'निःशुल्क जाँच'],
+      trustH: 'पोखराले भरोसा गरेको वर्कसप',
+      servicesEyebrow: 'हाम्रा सेवाहरू',
+      servicesH: 'सानो मर्मतदेखि पूरा ओभरहलसम्म',
+      vehiclesEyebrow: 'बाइक र स्कुटर',
+      vehiclesH: 'गियर बाइक होस् वा स्कुटर — दुवैको विशेषज्ञ',
+      vehiclesP: 'हामी सबै प्रमुख ब्रान्डका मोटरसाइकल र स्कुटर बनाउँछौँ। ३D मोडल घुमाएर हेर्नुहोस्।',
+      brandsLabel: 'हामीले बनाउने ब्रान्डहरू',
+      stepsEyebrow: 'हामी कसरी मर्मत गर्छौँ',
+      stepsH: 'चार चरण, शून्य अनुमान',
+      steps: [
+        ['जाँच', 'अनुभवी मिस्त्रीले बाइक जाँचेर, टेस्ट राइड गरेर असली समस्या पत्ता लगाउँछन्। काम सुरु गर्नुअघि खर्च बताइन्छ।'],
+        ['मर्मत', 'सक्कली वा राम्रो गुणस्तरका पार्टस प्रयोग गरेर आवश्यक भाग खोलेर, सफा गरेर, फेरेर फेरि जोडिन्छ।'],
+        ['टेस्ट राइड', 'मर्मतपछि सडकमा चलाएर ब्रेक, गियर, पिकअप र आवाज फेरि जाँचिन्छ।'],
+        ['डेलिभरी', 'के–के गरियो, कुन पार्टस फेरियो सबै बुझाएर बाइक हस्तान्तरण। चाहनुभयो भने पुरानो पार्टस पनि।'],
+      ],
+      bikesEyebrow: 'रिकन्डिसन बाइक',
+      bikesH: 'जाँचिएको, सर्भिसिङ गरिएको, बिक्रीका लागि तयार',
+      bikesAll: 'सबै बाइक हेर्नुहोस्',
+      reviewsEyebrow: 'ग्राहकको अनुभव',
+      reviewsH: 'ग्राहकहरू के भन्छन्',
+      sellH: 'पुरानो बाइक बेच्ने सोच्दै हुनुहुन्छ?',
+      sellP: 'मोडल, साल र फोटो पठाउनुहोस् — प्रायः सोही दिन उचित मूल्य बताउँछौँ।',
+      sellCta: 'बाइक बेच्नुहोस्',
+      faqEyebrow: 'प्रश्नोत्तर',
+      faqH: 'धेरैले सोध्ने प्रश्नहरू',
+      faqAll: 'सबै प्रश्नोत्तर',
+      visitH: 'वर्कसपमा आउनुहोस्',
+    }
+  : {
+      title: 'Motorcycle Workshop Pokhara | Gorkha Kalika Workshop',
+      desc: 'Motorcycle & scooter repair, servicing, engine overhaul, denting-painting and recondition bikes in Nayabazar, Pokhara. Honda, Bajaj, Pulsar, Yamaha, TVS.',
+      eyebrow: 'Nayabazar · Pokhara',
+      h1a: 'Bike & Scooter Repair',
+      h1b: 'Workshop in Pokhara',
+      lead: `Repairs, servicing, engine overhauls and trusted recondition bikes — ${YEARS_IN_BUSINESS}+ years of honest work, 300 m above Prithvi Chowk.`,
+      callCta: 'Call now',
+      chips: ['Same-day servicing', 'Genuine parts', 'Free inspection'],
+      trustH: 'The workshop Pokhara trusts',
+      servicesEyebrow: 'What we do',
+      servicesH: 'From quick fixes to full overhauls',
+      vehiclesEyebrow: 'Bikes & Scooters',
+      vehiclesH: 'Geared bike or scooter — we know both inside out',
+      vehiclesP: 'We service and repair motorcycles and scooters from every major brand sold in Nepal. Spin the 3D model to take a look.',
+      brandsLabel: 'Brands we service',
+      stepsEyebrow: 'How we repair',
+      stepsH: 'Four steps. Zero guesswork.',
+      steps: [
+        ['Diagnose', 'An experienced mechanic inspects and test-rides your bike to find the real cause. You get the price before any work starts.'],
+        ['Repair', 'We strip down only what is needed, clean, replace with genuine or quality parts, and reassemble to spec.'],
+        ['Test ride', 'Every bike is ridden on the road after the job to re-check brakes, gears, pickup and noise.'],
+        ['Delivery', 'We hand the bike back and explain what was done and which parts were changed — old parts returned on request.'],
+      ],
+      bikesEyebrow: 'Recondition bikes',
+      bikesH: 'Inspected, serviced and ready to ride',
+      bikesAll: 'See all bikes',
+      reviewsEyebrow: 'Reviews',
+      reviewsH: 'What riders say',
+      sellH: 'Want to sell your old bike?',
+      sellP: 'Send the model, year and a few photos — we usually make a fair offer the same day.',
+      sellCta: 'Sell your bike',
+      faqEyebrow: 'FAQ',
+      faqH: 'Questions riders ask us',
+      faqAll: 'All questions',
+      visitH: 'Visit the workshop',
+    };
+
+const latestBikes = (await getCollection('bikes'))
+  .filter((b) => b.data.status !== 'sold')
+  .sort((a, b) => b.data.listed.valueOf() - a.data.listed.valueOf())
+  .slice(0, 3);
+
+const posterFor = async (src: ImageMetadata, alt: string) => {
+  const img = await getImage({ src, widths: [560, 800, 1200], format: 'webp', quality: 68 });
+  return {
+    src: img.src,
+    srcset: img.srcSet.attribute,
+    sizes: '(min-width: 1024px) 560px, 100vw',
+    width: src.width,
+    height: src.height,
+    alt,
+  };
+};
+const posters = {
+  motorcycle: await posterFor(posterMoto, ne ? 'तीनतिहाइ कोणबाट देखिने सुन्तला रङको ३D मोटरसाइकल' : 'Orange low-poly 3D motorcycle on a turntable'),
+  scooter: await posterFor(posterScooter, ne ? 'टर्नटेबलमा राखिएको सेतो ३D स्कुटर' : 'White low-poly 3D scooter on a turntable'),
+};
+const labels3d = { load: t.three.load, loading: t.three.loading, hint: t.three.hint, canvasLabel: t.three.canvasLabel };
+---
+
+<Base lang={lang} title={c.title} description={c.desc} path="/">
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_60%_40%,black,transparent)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-40 right-0 h-[32rem] w-[32rem] rounded-full bg-accent/10 blur-3xl" aria-hidden="true"></div>
+    <div class="container-x relative grid items-center gap-8 pt-8 pb-12 lg:grid-cols-[1fr_1.1fr] lg:pt-14 lg:pb-20">
+      <div>
+        <p class="eyebrow flex items-center gap-2"><Icon name="pin" class="h-4 w-4" />{c.eyebrow}</p>
+        <h1 class="mt-2 text-[3.4rem] sm:text-7xl lg:text-[4.6rem] xl:text-[5.2rem]">
+          <span class="metal-text block">{c.h1a}</span>
+          <span class="block text-accent">{c.h1b}</span>
+        </h1>
+        <p class="lead mt-5 max-w-xl">{c.lead}</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <BookButton lang={lang}>{t.book}</BookButton>
+          <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{c.callCta}</a>
+        </div>
+        <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-steel">
+          {c.chips.map((x) => <li class="flex items-center gap-1.5"><Icon name="check" class="h-4 w-4 text-ok" />{x}</li>)}
+        </ul>
+      </div>
+      <div class="stage-frame relative aspect-[4/3] w-full overflow-hidden rounded-3xl">
+        <Img src={posterHero} priority alt={ne ? 'वर्कसपको स्टुडियो बत्तीमा सुन्तला रङको मोटरसाइकल' : 'Orange motorcycle under studio lights in the workshop'}
+          sizes="(min-width: 1024px) 600px, 100vw" widths={[480, 720, 1000, 1400]} class="absolute inset-0 h-full w-full object-cover" />
+        <ThreeStage client:visible-idle scene="hero" labels={labels3d} />
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section aria-labelledby="trust-h" class="border-y border-ink-700 bg-ink-950/60">
+    <div class="container-x py-8">
+      <h2 id="trust-h" class="sr-only">{c.trustH}</h2>
+      <!-- Edited in the CMS → "Home: stats" (src/data/cms/stats.json). Value comes before its label in the HTML. -->
+      <ul class="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {getStats(lang).map((s) => (
+          <li class="text-center md:text-left">
+            <span class="block font-display text-5xl leading-none text-fg">{s.value}</span>
+            <span class="mt-1 block text-sm text-muted">{s.label}</span>
+          </li>
+        ))}
+      </ul>
+      {statsShowSample && <Placeholder lang={lang} class="mt-5" />}
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section aria-labelledby="services-h" class="container-x py-20">
+    <p class="eyebrow">{c.servicesEyebrow}</p>
+    <h2 id="services-h" class="h-section mt-1 max-w-3xl">{c.servicesH}</h2>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => <ServiceCard service={s} lang={lang} />)}
+    </div>
+  </section>
+
+  <!-- BIKES & SCOOTERS -->
+  <section aria-labelledby="vehicles-h" class="container-x grid items-center gap-10 py-10 lg:grid-cols-2">
+    <div>
+      <p class="eyebrow">{c.vehiclesEyebrow}</p>
+      <h2 id="vehicles-h" class="h-section mt-1">{c.vehiclesH}</h2>
+      <p class="lead mt-4">{c.vehiclesP}</p>
+      <h3 class="mt-8 text-xl text-steel">{c.brandsLabel}</h3>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {SITE.brands.map((b) => <li class="rounded-full border border-ink-600 bg-ink-850 px-4 py-1.5 text-sm font-bold">{b}</li>)}
+      </ul>
+    </div>
+    <ModelSwitcher client:visible-idle posters={posters} labels={{ ...labels3d, motorcycle: t.three.motorcycle, scooter: t.three.scooter, switchLabel: t.three.switchLabel }} />
+  </section>
+
+  <!-- HOW WE REPAIR (scroll-driven) -->
+  <section id="how-we-repair" aria-labelledby="steps-h" class="relative py-20">
+    <div class="container-x">
+      <p class="eyebrow">{c.stepsEyebrow}</p>
+      <h2 id="steps-h" class="h-section mt-1">{c.stepsH}</h2>
+    </div>
+    <div class="container-x mt-8 grid gap-6 lg:grid-cols-2 lg:gap-12">
+      <div class="sticky top-16 z-10 h-[40svh] lg:top-24 lg:h-[min(70vh,34rem)]">
+        <div class="stage-frame relative h-full overflow-hidden rounded-3xl shadow-[0_20px_40px_-20px_black]">
+          <Img src={posterSteps} alt={ne ? 'मर्मतका लागि खोलिएका मोटरसाइकलका पार्टस (एक्सप्लोडेड भ्यू)' : 'Exploded view of motorcycle parts during repair'}
+            sizes="(min-width: 1024px) 560px, 100vw" widths={[480, 720, 1000]} class="absolute inset-0 h-full w-full object-cover" />
+          <ThreeStage client:visible-idle scene="steps" sectionId="how-we-repair" labels={labels3d} />
+        </div>
+      </div>
+      <ol class="relative grid gap-4">
+        {c.steps.map(([h, p], i) => (
+          <li class="card flex min-h-[45svh] flex-col justify-center p-6 lg:min-h-[60vh] lg:border-0 lg:bg-transparent lg:bg-none lg:p-0">
+            <span class="font-display text-7xl leading-none text-accent/90">{ne ? toNeDigits(`0${i + 1}`) : `0${i + 1}`}</span>
+            <h3 class="mt-2 text-4xl">{h}</h3>
+            <p class="lead mt-3 max-w-md">{p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- RECONDITION -->
+  <section aria-labelledby="bikes-h" class="container-x py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">{c.bikesEyebrow}</p>
+        <h2 id="bikes-h" class="h-section mt-1 max-w-2xl">{c.bikesH}</h2>
+      </div>
+      <a href={lp(lang, '/recondition-bikes/')} class="btn-ghost">{c.bikesAll}<Icon name="arrow" /></a>
+    </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {latestBikes.map((b) => <BikeCard bike={b} lang={lang} />)}
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section aria-labelledby="reviews-h" class="container-x py-16">
+    <p class="eyebrow">{c.reviewsEyebrow}</p>
+    <h2 id="reviews-h" class="h-section mt-1">{c.reviewsH}</h2>
+    {reviewsShowSample && <Placeholder lang={lang} class="mt-4" />}
+    <ul class="mt-8 grid gap-5 md:grid-cols-3">
+      {getReviews(lang).map((r) => (
+        <li class="card flex flex-col p-6">
+          <p class="flex gap-0.5 text-accent" role="img" aria-label={ne ? `५ मध्ये ${toNeDigits(r.rating)} तारा` : `${r.rating} out of 5 stars`}>
+            {Array.from({ length: r.rating }).map(() => <Icon name="star" class="h-4 w-4" />)}
+          </p>
+          <blockquote class="mt-3 flex-1 text-fg/90">“{r.text}”</blockquote>
+          <p class="mt-4 text-sm"><span class="font-bold">{r.name}</span>{r.bike && <span class="text-muted"> · {r.bike}</span>}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- SELL CTA -->
+  <section class="container-x py-10">
+    <div class="card relative overflow-hidden p-8 sm:p-12">
+      <div class="pointer-events-none absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-accent/15 blur-3xl" aria-hidden="true"></div>
+      <h2 class="h-section max-w-xl">{c.sellH}</h2>
+      <p class="lead mt-3 max-w-xl">{c.sellP}</p>
+      <a href={lp(lang, '/sell-your-bike/')} class="btn-primary mt-6"><Icon name="tag" />{c.sellCta}</a>
+    </div>
+  </section>
+
+  <!-- FAQ preview -->
+  <section aria-labelledby="faq-h" class="container-x py-16">
+    <p class="eyebrow">{c.faqEyebrow}</p>
+    <h2 id="faq-h" class="h-section mt-1">{c.faqH}</h2>
+    <div class="mt-8 grid gap-3">
+      {faqs[lang].slice(0, 4).map((f) => (
+        <details class="card group p-5 open:border-accent/60">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
+            <h3 class="font-sans text-lg normal-case">{f.q}</h3>
+            <span aria-hidden="true" class="text-2xl text-accent transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-muted">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <a href={lp(lang, '/faq/')} class="btn-ghost mt-6">{c.faqAll}<Icon name="arrow" /></a>
+  </section>
+
+  <!-- VISIT -->
+  <section aria-labelledby="visit-h" class="container-x py-10">
+    <div class="card grid gap-6 p-8 md:grid-cols-3">
+      <h2 id="visit-h" class="text-4xl">{c.visitH}</h2>
+      <p class="flex gap-3 text-muted"><Icon name="pin" class="mt-1 h-5 w-5 shrink-0 text-accent" />
+        {ne ? `${SITE.address.streetNe}, ${SITE.address.localityNe}, ${SITE.address.districtNe}` : `${SITE.address.street}, ${SITE.address.locality}, ${SITE.address.district}`}
+      </p>
+      <p class="flex gap-3 text-muted"><Icon name="clock" class="mt-1 h-5 w-5 shrink-0 text-accent" />{t.hoursText}</p>
+      <div class="flex flex-wrap gap-3 md:col-span-3">
+        <a href={SITE.directionsUrl} target="_blank" rel="noopener" class="btn-primary"><Icon name="pin" />{t.directions}</a>
+        <a href={lp(lang, '/contact/')} class="btn-ghost">{t.nav.contact}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Base>

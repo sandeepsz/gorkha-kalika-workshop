@@ -1,0 +1,76 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import BookButton from '@/components/BookButton.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config/site';
+import { services } from '@/data/services';
+import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { abs } from '@/lib/seo';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const c = ne
+  ? {
+      title: 'बाइक तथा स्कुटर सर्भिसिङ, पोखरा | गोरखा कालिका',
+      desc: 'पोखरामा बाइक मर्मत, स्कुटर सर्भिसिङ, इन्जिन ओभरहल, डेन्टिङ–पेन्टिङ र पार्टस फेर्ने सेवा। मूल्य पहिल्यै भनिन्छ। नयाँबजार, CIT अगाडि।',
+      eyebrow: 'सेवाहरू',
+      h1: 'पोखरामा बाइक र स्कुटरका सबै सेवा',
+      lead: 'साधारण सर्भिसिङदेखि इन्जिन ओभरहल र पूरा पेन्टसम्म — एउटै छानामुनि, अनुभवी मिस्त्रीहरूबाट।',
+      brandsH: 'सबै प्रमुख ब्रान्ड',
+      brandsP: 'हामी यी ब्रान्डका गियर बाइक र स्कुटरको मर्मत तथा सर्भिसिङ गर्छौँ:',
+      ctaH: 'कुन सेवा चाहिन्छ थाहा छैन?',
+      ctaP: 'समस्या बताउनुहोस् — हामी जाँचेर सही सल्लाह दिन्छौँ। जाँच निःशुल्क।',
+    }
+  : {
+      title: 'Bike & Scooter Services in Pokhara | Gorkha Kalika',
+      desc: 'Bike repair, scooter servicing, engine overhaul, denting-painting and parts replacement in Pokhara. Upfront prices. Nayabazar, opposite CIT.',
+      eyebrow: 'Services',
+      h1: 'Motorcycle & Scooter Services in Pokhara',
+      lead: 'From a routine service to a full engine overhaul and repaint — everything under one roof, by experienced mechanics.',
+      brandsH: 'Every major brand',
+      brandsP: 'We repair and service geared bikes and scooters from:',
+      ctaH: 'Not sure what your bike needs?',
+      ctaP: 'Tell us the problem — we will inspect it and advise honestly. Inspection is free.',
+    };
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: s[lang].name,
+    url: abs(lp(lang, `/services/${s.slug}/`), Astro.site!),
+  })),
+};
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/services/" crumbs={[{ name: t.nav.services, path: lp(lang, '/services/') }]} jsonLd={[itemList]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <section class="container-x">
+    <h2 class="sr-only">{t.allServices}</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => <ServiceCard service={s} lang={lang} />)}
+    </div>
+  </section>
+  <section class="container-x mt-16 grid gap-8 md:grid-cols-2">
+    <div class="card p-8">
+      <h2 class="text-4xl">{c.brandsH}</h2>
+      <p class="mt-2 text-muted">{c.brandsP}</p>
+      <ul class="mt-5 flex flex-wrap gap-2">
+        {SITE.brands.map((b) => <li class="rounded-full border border-ink-600 px-4 py-1.5 text-sm font-bold">{b}</li>)}
+      </ul>
+    </div>
+    <div class="card p-8">
+      <h2 class="text-4xl">{c.ctaH}</h2>
+      <p class="mt-2 text-muted">{c.ctaP}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <BookButton lang={lang}>{t.book}</BookButton>
+        <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{t.callNow}</a>
+      </div>
+    </div>
+  </section>
+</Base>

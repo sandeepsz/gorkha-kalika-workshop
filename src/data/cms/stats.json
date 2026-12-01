@@ -1,0 +1,9 @@
+{
+  "showSampleBadge": true,
+  "items": [
+    { "value": "{years}+", "label_en": "Years in business", "label_ne": "वर्षको अनुभव" },
+    { "value": "15,000+", "label_en": "Bikes serviced", "label_ne": "बाइक सर्भिसिङ" },
+    { "value": "1,200+", "label_en": "Recondition bikes sold", "label_ne": "रिकन्डिसन बाइक बिक्री" },
+    { "value": "4.8★", "label_en": "Customer rating", "label_ne": "ग्राहक रेटिङ" }
+  ]
+}

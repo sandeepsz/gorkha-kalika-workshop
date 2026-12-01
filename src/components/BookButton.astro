@@ -1,0 +1,13 @@
+---
+/**
+ * "Book a Service" — a real WhatsApp link (works with JS disabled);
+ * with JS it opens the booking dialog to prefill name, bike and problem.
+ */
+import { waLink } from '@/config/site';
+import type { Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+interface Props { lang: Lang; class?: string; bike?: string }
+const { lang, class: cls = 'btn-primary', bike = '' } = Astro.props;
+const t = useT(lang);
+---
+<a href={waLink(t.booking.msg('', bike, ''))} class={cls} data-book data-bike={bike} rel="noopener" target="_blank"><slot /></a>

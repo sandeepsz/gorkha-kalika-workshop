@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "initials": "A",
+      "name_en": "Arjun (Gorkhali ko Arjun Bhai)",
+      "name_ne": "अर्जुन (गोरखालीको अर्जुन भाइ)",
+      "role_en": "Proprietor",
+      "role_ne": "प्रोपराइटर (सञ्चालक)",
+      "proprietor": true,
+      "sample": false
+    },
+    {
+      "initials": "M2",
+      "name_en": "Senior Mechanic",
+      "name_ne": "वरिष्ठ मिस्त्री",
+      "role_en": "12 years · scooters & electricals",
+      "role_ne": "१२ वर्ष · स्कुटर र बिजुली",
+      "proprietor": false,
+      "sample": true
+    },
+    {
+      "initials": "M3",
+      "name_en": "Paint & Body Specialist",
+      "name_ne": "पेन्ट तथा बडी विशेषज्ञ",
+      "role_en": "10 years · denting & painting",
+      "role_ne": "१० वर्ष · डेन्टिङ–पेन्टिङ",
+      "proprietor": false,
+      "sample": true
+    }
+  ]
+}

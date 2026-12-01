@@ -1,0 +1,14 @@
+# build output
+dist/
+.astro/
+scripts/render/dist/
+
+# dependencies
+node_modules/
+
+# logs & env
+npm-debug.log*
+.env
+.env.*
+.DS_Store
+.wrangler/

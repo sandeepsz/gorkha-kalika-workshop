@@ -1,0 +1,107 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Img from '@/components/Img.astro';
+import Icon from '@/components/Icon.astro';
+import BikeCard from '@/components/BikeCard.astro';
+import Placeholder from '@/components/Placeholder.astro';
+import { SITE, viberLink, waLink } from '@/config/site';
+import { LANGS, fmtNPR, fmtNumber, lp, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { abs, productLD } from '@/lib/seo';
+import { resolveImage } from '@/lib/images';
+
+export async function getStaticPaths() {
+  const bikes = await getCollection('bikes');
+  return LANGS.flatMap((lang) => bikes.map((bike) => ({ params: { lang, slug: bike.id }, props: { bike } })));
+}
+const { bike } = Astro.props as { bike: CollectionEntry<'bikes'> };
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const d = bike.data;
+const where = `src/content/bikes/${bike.id}.md`;
+const photo = resolveImage(d.photo, where);
+const extra = d.gallery.map((g) => resolveImage(g, where));
+const { Content } = await render(bike);
+const title = ne ? d.titleNe ?? d.title : d.title;
+const path = `/recondition-bikes/${bike.id}/`;
+const url = abs(lp(lang, path), Astro.site!);
+const ogImg = await getImage({ src: photo, width: 1200, height: 900, format: 'jpg', quality: 80 });
+const plain = (bike.body ?? '').replace(/\s+/g, ' ').trim();
+const description = ne && d.descriptionNe ? d.descriptionNe : plain;
+
+const metaTitle = (ne ? `${title} बिक्रीमा, पोखरा` : `${d.title} for Sale in Pokhara`).slice(0, 60);
+const metaDesc = (ne
+  ? `${title}: ${fmtNumber(d.km, lang)} कि.मि. चलेको, ${fmtNPR(d.price, lang)}। गोरखा कालिका रिकन्डिसन हाउस, नयाँबजार पोखरा। ${description}`
+  : `${d.title}, ${fmtNumber(d.km, lang)} km, ${fmtNPR(d.price, lang)}. Inspected recondition bike at Gorkha Kalika, Nayabazar, Pokhara. ${description}`
+).slice(0, 152).replace(/\s+\S*$/, '') + '…';
+
+const status = {
+  available: ne ? 'उपलब्ध' : 'Available',
+  reserved: ne ? 'बुक भइसकेको' : 'Reserved',
+  sold: ne ? 'बिक्री भइसक्यो' : 'Sold',
+}[d.status];
+const specs: [string, string][] = [
+  [ne ? 'ब्रान्ड' : 'Brand', d.brand],
+  [ne ? 'प्रकार' : 'Type', d.type === 'scooter' ? t.three.scooter : t.three.motorcycle],
+  [ne ? 'साल' : 'Year', fmtNumber(d.year, lang).replace(/,/g, '')],
+  [ne ? 'चलेको' : 'Kilometres', `${fmtNumber(d.km, lang)} ${ne ? 'कि.मि.' : 'km'}`],
+  ...(d.cc ? [[ne ? 'इन्जिन' : 'Engine', `${fmtNumber(d.cc, lang)} cc`] as [string, string]] : []),
+  ...(d.color ? [[ne ? 'रङ' : 'Colour', d.color] as [string, string]] : []),
+  ...(d.papers ? [[ne ? 'कागजपत्र' : 'Papers', d.papers] as [string, string]] : []),
+  [ne ? 'अवस्था' : 'Status', status],
+];
+const more = (await getCollection('bikes')).filter((b) => b.id !== bike.id && b.data.status !== 'sold').slice(0, 3);
+const ld = productLD(
+  { name: d.title, description: plain, image: abs(ogImg.src, Astro.site!), url, brand: d.brand, year: d.year, km: d.km, price: d.price, color: d.color, cc: d.cc, status: d.status },
+  Astro.site!,
+);
+---
+<Base lang={lang} title={metaTitle} description={metaDesc} path={path} ogImage={ogImg.src} ogType="product"
+  crumbs={[{ name: t.nav.bikes, path: lp(lang, '/recondition-bikes/') }, { name: title, path: lp(lang, path) }]} jsonLd={[ld]}>
+  <article class="container-x mt-6 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+    <div>
+      <div class="card overflow-hidden">
+        <Img src={photo} alt={d.photoAlt} priority sizes="(min-width: 1024px) 640px, 100vw" widths={[480, 720, 1000, 1400]}
+          class={`aspect-[4/3] h-auto w-full object-cover ${d.status === 'sold' ? 'grayscale' : ''}`} />
+      </div>
+      {extra.length > 0 && (
+        <ul class="mt-3 grid grid-cols-3 gap-3">
+          {extra.map((g, i) => <li class="card overflow-hidden"><Img src={g} alt={`${d.title} — ${ne ? 'फोटो' : 'photo'} ${i + 2}`} sizes="200px" widths={[200, 400]} class="aspect-[4/3] w-full object-cover" /></li>)}
+        </ul>
+      )}
+      {d.placeholder && <Placeholder lang={lang} class="mt-3" />}
+    </div>
+    <div>
+      <p class="eyebrow">{status}</p>
+      <h1 class="mt-1 text-5xl sm:text-6xl">{title}</h1>
+      <p class="mt-3 font-display text-5xl text-accent">{fmtNPR(d.price, lang)}</p>
+      <dl class="card mt-6 divide-y divide-ink-700">
+        {specs.map(([k, v]) => <div class="flex justify-between gap-4 px-5 py-3 text-sm"><dt class="text-muted">{k}</dt><dd class="text-right font-bold">{v}</dd></div>)}
+      </dl>
+      {d.status !== 'sold' && (
+        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+          <a href={waLink(t.bikeMsg(d.title, url))} target="_blank" rel="noopener" class="btn-wa"><Icon name="whatsapp" />{t.askWhatsapp}</a>
+          <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{t.callNow}</a>
+          <a href={viberLink} class="btn-ghost sm:col-span-2"><Icon name="viber" />{t.viber}</a>
+        </div>
+      )}
+      <section class="mt-8">
+        <h2 class="text-3xl">{ne ? 'विवरण' : 'About this bike'}</h2>
+        <div class="prose-workshop mt-3">
+          {ne && d.descriptionNe ? <p>{d.descriptionNe}</p> : <Content />}
+        </div>
+      </section>
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section aria-labelledby="more-h" class="container-x mt-16">
+      <h2 id="more-h" class="h-section">{ne ? 'अन्य बाइकहरू' : 'More bikes for sale'}</h2>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {more.map((b) => <BikeCard bike={b} lang={lang} />)}
+      </div>
+    </section>
+  )}
+</Base>

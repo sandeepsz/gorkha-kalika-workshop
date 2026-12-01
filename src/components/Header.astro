@@ -1,0 +1,123 @@
+---
+import { lp, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import BookButton from './BookButton.astro';
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+const { lang, path } = Astro.props;
+const t = useT(lang);
+const other: Lang = lang === 'en' ? 'ne' : 'en';
+
+const links = [
+  { href: '/services/', label: t.nav.services },
+  { href: '/recondition-bikes/', label: t.nav.bikes },
+  { href: '/sell-your-bike/', label: t.nav.sell },
+  { href: '/gallery/', label: t.nav.gallery },
+  { href: '/about/', label: t.nav.about },
+  { href: '/faq/', label: t.nav.faq },
+  { href: '/contact/', label: t.nav.contact },
+];
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="sticky top-0 z-40 border-b border-ink-700/70 bg-ink-900/90 backdrop-blur-md" data-header>
+  <div class="container-x flex h-16 items-center gap-3">
+    <a href={lp(lang, '/')} class="mr-auto flex items-center gap-2.5">
+      <Logo class="h-9 w-9 shrink-0" />
+      <span class="font-display text-[1.35rem] leading-none tracking-wide uppercase">
+        Gorkha Kalika<span class="block text-sm tracking-[0.2em] text-accent">Workshop</span>
+      </span>
+    </a>
+
+    <nav aria-label={lang === 'ne' ? 'मुख्य मेनु' : 'Main'} class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          links.map((l) => (
+            <li>
+              <a
+                href={lp(lang, l.href)}
+                data-nav={l.href}
+                aria-current={isCurrent(l.href) ? 'page' : undefined}
+                class="rounded-md px-2.5 py-2 text-[0.95rem] font-bold text-steel hover:text-accent aria-[current=page]:text-accent"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a
+      href={lp(other, path)}
+      hreflang={other === 'ne' ? 'ne-NP' : 'en'}
+      lang={other === 'ne' ? 'ne-NP' : 'en'}
+      aria-label={t.langToggleLabel}
+      data-lang-toggle
+      class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-600 px-3 text-sm font-bold hover:border-accent hover:text-accent"
+    >
+      <Icon name="globe" class="h-4 w-4" />
+      {t.langToggle}
+    </a>
+    <BookButton lang={lang} class="btn-primary hidden min-h-11 px-5 text-lg sm:inline-flex">{t.book}</BookButton>
+
+    <button
+      type="button"
+      class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-600 lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      aria-label={t.menu}
+      data-label-open={t.menu}
+      data-label-close={t.closeMenu}
+      data-menu-btn
+    >
+      <Icon name="menu" class="h-5 w-5" />
+    </button>
+  </div>
+
+  <nav id="mobile-nav" aria-label={lang === 'ne' ? 'मुख्य मेनु' : 'Main'} class="hidden border-t border-ink-700 bg-ink-900 lg:hidden" data-mobile-nav>
+    <ul class="container-x grid gap-1 py-3">
+      {
+        [{ href: '/', label: t.nav.home }, ...links].map((l) => (
+          <li>
+            <a
+              href={lp(lang, l.href)}
+              data-nav={l.href}
+              aria-current={isCurrent(l.href) ? 'page' : undefined}
+              class="flex min-h-12 items-center rounded-lg px-3 font-display text-2xl uppercase hover:bg-ink-800 aria-[current=page]:text-accent"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="pt-2"><BookButton lang={lang} class="btn-primary w-full">{t.book}</BookButton></li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  // Runs on first load and after every view-transition navigation.
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+    const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
+    if (!btn || !panel) return;
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
+      panel.classList.toggle('hidden', !open);
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  });
+</script>

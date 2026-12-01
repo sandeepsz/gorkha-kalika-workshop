@@ -1,0 +1,27 @@
+---
+/**
+ * Pokhara motif: the Annapurna ridge with Machhapuchhre's twin "fishtail" summit in the middle,
+ * reflected in Phewa Lake. Pure inline SVG, decorative only (aria-hidden).
+ * Size it with a height of ~14vw (see Footer) so the whole range fits; narrow screens crop the sides.
+ */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="sk-peak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3f48" /><stop offset="1" stop-color="#1a1d22" />
+    </linearGradient>
+    <linearGradient id="sk-lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2e35" stop-opacity=".8" /><stop offset="1" stop-color="#0b0c0e" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect y="150" width="1440" height="50" fill="#0b0c0e" />
+  <path fill="url(#sk-lake)" d="M0 151 L0 158.8 L120 169.5 L210 163.3 L320 179.1 L400 171.2 L490 182.5 L560 176.3 L640 186.4 L690 180.2 L728 197.8 L748 191.0 L770 200.0 L800 186.4 L850 178.6 L940 172.3 L1050 183.6 L1140 175.2 L1260 185.9 L1350 178.0 L1440 182.5 L1440 151 Z" />
+  <path fill="url(#sk-peak)" d="M0 150 L0 133.1 L120 106.2 L210 121.8 L320 82.2 L400 102.0 L490 73.8 L560 89.3 L640 63.9 L690 79.4 L728 35.6 L748 52.6 L770 30.0 L800 63.9 L850 83.6 L940 99.2 L1050 70.9 L1140 92.1 L1260 65.3 L1350 85.1 L1440 73.8 L1440 150 Z" />
+  <!-- snow on the fishtail summit -->
+  <path fill="#c9d1db" opacity=".6" d="M712 51.2 L728 35.6 L748 52.6 L770 30.0 L792 54.0 L776 49.8 L764 58.2 L750 61.1 L738 55.4 L724 59.6 Z" />
+  <path fill="#c9d1db" opacity=".3" d="M626 70.9 L640 63.9 L656 70.2 L646 73.8 Z M1246 72.4 L1260 65.3 L1276 71.6 L1262 75.2 Z" />
+  <path fill="#ff7a1a" opacity=".55" d="M0 150h1440v2H0Z" />
+  <g stroke="#3a3f48" stroke-width="2" opacity=".6"><path d="M180 166h80M520 176h120M900 170h60M1180 180h90" /></g>
+</svg>

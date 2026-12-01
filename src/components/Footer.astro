@@ -1,0 +1,80 @@
+---
+import { SITE, YEARS_IN_BUSINESS, viberLink, waLink } from '@/config/site';
+import { lp, toNeDigits, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { services } from '@/data/services';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Skyline from './Skyline.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const a = SITE.address;
+const year = new Date().getFullYear();
+const social = [
+  { href: SITE.social.facebook, label: 'Facebook', icon: 'facebook' as const },
+  { href: SITE.social.tiktok, label: 'TikTok', icon: 'tiktok' as const },
+  { href: SITE.social.googleBusiness, label: 'Google Maps', icon: 'google' as const },
+].filter((s) => s.href);
+---
+<!-- Pokhara skyline sits in normal flow (its own height), so it can never cover page content above it. -->
+<Skyline class="pointer-events-none mt-16 block h-[clamp(100px,14vw,240px)] w-full md:mt-20" />
+<footer class="relative border-t border-ink-700 bg-ink-950">
+  <div class="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <a href={lp(lang, '/')} class="flex items-center gap-2.5">
+        <Logo class="h-10 w-10" />
+        <span class="font-display text-2xl leading-none uppercase">Gorkha Kalika<span class="block text-sm tracking-[0.2em] text-accent">Workshop</span></span>
+      </a>
+      <p class="mt-4 text-sm text-muted">{t.footerTagline}</p>
+      {social.length > 0 && (
+        <ul class="mt-5 flex gap-2">
+          {social.map((s) => (
+            <li><a href={s.href} target="_blank" rel="noopener" aria-label={s.label}
+              class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-600 text-steel hover:border-accent hover:text-accent"><Icon name={s.icon} /></a></li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <!-- NAP: identical on every page; do not edit here, edit src/config/site.ts -->
+    <div>
+      <h2 class="mb-4 text-2xl text-steel">{t.footerVisit}</h2>
+      <p class="font-bold">{SITE.name}</p>
+      <address class="mt-2 text-sm text-muted not-italic">
+        <span>{a.street}</span>,<br />
+        <span>{a.locality}</span>, <span>{a.district}, {a.region}</span>, <span>{a.countryName}</span>
+      </address>
+      <p class="mt-3 text-sm"><a href={SITE.phoneHref} class="font-bold text-fg hover:text-accent">{SITE.phone}</a></p>
+      <p class="mt-1 flex items-start gap-2 text-sm text-muted"><Icon name="clock" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />{t.hoursText}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a href={SITE.directionsUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-600 px-4 text-sm font-bold hover:border-accent hover:text-accent"><Icon name="pin" class="h-4 w-4" />{t.directions}</a>
+        <a href={waLink('Namaste!')} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-600 px-4 text-sm font-bold hover:border-whatsapp hover:text-whatsapp"><Icon name="whatsapp" class="h-4 w-4" />{t.whatsapp}</a>
+        <a href={viberLink} class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink-600 px-4 text-sm font-bold hover:border-viber hover:text-[#a597ff]"><Icon name="viber" class="h-4 w-4" />{t.viber}</a>
+      </div>
+    </div>
+
+    <nav aria-labelledby="ft-services">
+      <h2 id="ft-services" class="mb-4 text-2xl text-steel">{t.footerServices}</h2>
+      <ul class="grid gap-2 text-sm">
+        {services.map((s) => <li><a class="text-muted hover:text-accent" href={lp(lang, `/services/${s.slug}/`)}>{s[lang].name}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="ft-quick">
+      <h2 id="ft-quick" class="mb-4 text-2xl text-steel">{t.footerQuick}</h2>
+      <ul class="grid gap-2 text-sm">
+        {[
+          ['/recondition-bikes/', t.nav.bikes], ['/sell-your-bike/', t.nav.sell], ['/gallery/', t.nav.gallery],
+          ['/about/', t.nav.about], ['/faq/', t.nav.faq], ['/contact/', t.nav.contact], ['/credits/', t.credits],
+        ].map(([href, label]) => <li><a class="text-muted hover:text-accent" href={lp(lang, href)}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-ink-800">
+    <p class="container-x py-5 text-xs text-muted">
+      © {lang === 'ne' ? toNeDigits(year) : year} {SITE.name}. {t.rights}
+      {lang === 'ne' ? ` पोखरामा ${toNeDigits(YEARS_IN_BUSINESS)}+ वर्षदेखि।` : ` Serving Pokhara for ${YEARS_IN_BUSINESS}+ years.`}
+    </p>
+  </div>
+</footer>

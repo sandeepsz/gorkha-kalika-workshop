@@ -1,0 +1,70 @@
+---
+import { SITE } from '@/config/site';
+import type { Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import Icon from './Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+// The message template is serialised so the client script stays language-agnostic.
+const tpl = t.booking.msg('{name}', '{bike}', '{problem}');
+---
+<dialog id="book-dialog" aria-labelledby="book-title" data-tpl={tpl} data-wa={SITE.whatsapp}
+  class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-ink-600 bg-ink-850 p-0 text-fg shadow-2xl">
+  <form method="dialog" class="grid gap-4 p-6" data-book-form>
+    <div class="flex items-start justify-between gap-4">
+      <h2 id="book-title" class="text-3xl">{t.booking.title}</h2>
+      <button type="submit" value="cancel" formnovalidate class="-mt-1 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-ink-700" aria-label={t.booking.close}>
+        <Icon name="close" />
+      </button>
+    </div>
+    <p class="-mt-2 text-sm text-muted">{t.booking.intro}</p>
+    <div>
+      <label for="bk-name" class="label">{t.booking.name}</label>
+      <input id="bk-name" name="name" class="field" autocomplete="name" required maxlength="60" />
+    </div>
+    <div>
+      <label for="bk-bike" class="label">{t.booking.bike}</label>
+      <input id="bk-bike" name="bike" class="field" placeholder={t.booking.bikePh} required maxlength="60" />
+    </div>
+    <div>
+      <label for="bk-problem" class="label">{t.booking.problem}</label>
+      <textarea id="bk-problem" name="problem" rows="3" class="field" placeholder={t.booking.problemPh} required maxlength="400"></textarea>
+    </div>
+    <button type="submit" value="send" class="btn-wa w-full"><Icon name="whatsapp" class="h-6 w-6" />{t.booking.submit}</button>
+  </form>
+</dialog>
+
+<script>
+  // Module scripts run once; listeners on `document` survive view-transition swaps.
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as Element).closest<HTMLAnchorElement>('[data-book]');
+    const dlg = document.getElementById('book-dialog') as HTMLDialogElement | null;
+    if (!trigger || !dlg || typeof dlg.showModal !== 'function') return;
+    e.preventDefault();
+    const bike = dlg.querySelector<HTMLInputElement>('[name=bike]')!;
+    if (trigger.dataset.bike) bike.value = trigger.dataset.bike;
+    dlg.showModal();
+    dlg.querySelector<HTMLInputElement>('[name=name]')!.focus();
+  });
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target as HTMLFormElement;
+    if (!form.matches('[data-book-form]')) return;
+    const submitter = (e as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value !== 'send') return; // close button
+    const dlg = form.closest('dialog')!;
+    const d = new FormData(form);
+    const text = dlg.dataset
+      .tpl!.replace('{name}', String(d.get('name')).trim())
+      .replace('{bike}', String(d.get('bike')).trim())
+      .replace('{problem}', String(d.get('problem')).trim());
+    window.open(`https://wa.me/${dlg.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+
+  // Click on the backdrop closes the dialog
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t instanceof HTMLDialogElement && t.id === 'book-dialog') t.close();
+  });
+</script>

@@ -1,0 +1,16 @@
+---
+/** Brand mark: a gear with Machhapuchhre's fishtail peak cut into it. Inline SVG = zero requests. */
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg-steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f9" /><stop offset=".55" stop-color="#9aa3ad" /><stop offset="1" stop-color="#e3e7ec" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#lg-steel)" d="M21 2h6l1 5.2a17 17 0 0 1 4.6 1.9l4.4-3 4.2 4.2-3 4.4A17 17 0 0 1 40.8 19l5.2 1v6l-5.2 1a17 17 0 0 1-1.9 4.6l3 4.4-4.2 4.2-4.4-3a17 17 0 0 1-4.6 1.9L27 44.3h-6l-1-5.2a17 17 0 0 1-4.6-1.9l-4.4 3-4.2-4.2 3-4.4A17 17 0 0 1 7.9 27L2.7 26v-6l5.2-1a17 17 0 0 1 1.9-4.6l-3-4.4L11 5.8l4.4 3A17 17 0 0 1 20 7.2Z" />
+  <circle cx="24" cy="23.2" r="12.5" fill="#0f1013" />
+  <path fill="#ff7a1a" d="m13.5 30 6.2-9.6 2.4 3 2.6-8.4 1.4 3.4 1.2-2 9 13.6Z" />
+  <path fill="#fff" d="m23.4 17.8 1.3 3.2-1.6-.6-1 1.8Z" opacity=".9" />
+</svg>

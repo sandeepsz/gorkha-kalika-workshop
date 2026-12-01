@@ -1,0 +1,117 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import MobileBar from '@/components/MobileBar.astro';
+import BookingDialog from '@/components/BookingDialog.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SITE } from '@/config/site';
+import { HREFLANG, LANGS, OG_LOCALE, lp, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { abs, breadcrumbLD, businessLD, type Crumb } from '@/lib/seo';
+import tekoLatin from '@fontsource/teko/files/teko-latin-600-normal.woff2?url';
+import tekoDeva from '@fontsource/teko/files/teko-devanagari-600-normal.woff2?url';
+
+interface Props {
+  lang: Lang;
+  /** ≤ 60 characters */
+  title: string;
+  /** ≤ 155 characters */
+  description: string;
+  /** Language-neutral path, e.g. '/services/' — used for canonical + hreflang */
+  path: string;
+  /** Breadcrumb trail after "Home". Omit on the home page. */
+  crumbs?: Crumb[];
+  jsonLd?: Record<string, unknown>[];
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, crumbs, jsonLd = [], ogImage = '/og-image.jpg', ogType = 'website', noindex = false } = Astro.props;
+const t = useT(lang);
+const site = Astro.site!;
+const canonical = abs(lp(lang, path), site);
+const alternates = LANGS.map((l) => ({ hreflang: HREFLANG[l], href: abs(lp(l, path), site) }));
+const og = abs(ogImage, site);
+
+const trail: Crumb[] | undefined = crumbs && [{ name: t.breadcrumbHome, path: lp(lang, '/') }, ...crumbs];
+const ld = [businessLD(lang, site), ...(trail ? [breadcrumbLD(trail, site)] : []), ...jsonLd];
+
+if (import.meta.env.DEV) {
+  if (title.length > 60) console.warn(`[seo] title > 60 chars (${title.length}): ${title}`);
+  if (description.length > 155) console.warn(`[seo] description > 155 chars (${description.length}): ${path}`);
+}
+---
+
+<!doctype html>
+<html lang={lang === 'ne' ? 'ne-NP' : 'en'} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    {
+      !noindex && (
+        <>
+          {alternates.map((a) => (
+            <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={abs(lp('en', path), site)} />
+        </>
+      )
+    }
+    <meta name="theme-color" content="#0f1013" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Preload only the heading font the H1 needs (LCP text); body fonts swap in. -->
+    <link rel="preload" href={lang === 'ne' ? tekoDeva : tekoLatin} as="font" type="font/woff2" crossorigin />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content={ogType === 'product' ? 'product' : ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — Nayabazar, Pokhara`} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta property="og:locale:alternate" content={OG_LOCALE[lang === 'en' ? 'ne' : 'en']} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+
+    <!-- Local SEO -->
+    <meta name="geo.region" content="NP-P4" />
+    <meta name="geo.placename" content="Pokhara" />
+    <meta name="geo.position" content={`${SITE.geo.lat};${SITE.geo.lng}`} />
+    <meta name="ICBM" content={`${SITE.geo.lat}, ${SITE.geo.lng}`} />
+
+    {ld.map((d) => <script type="application/ld+json" is:inline set:html={JSON.stringify(d)} />)}
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body class="min-h-dvh pb-[4.5rem] md:pb-0">
+    <a href="#main" class="sr-only z-50 rounded bg-accent px-4 py-2 font-bold text-ink-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      {t.skip}
+    </a>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1" class="outline-none">
+      {trail && <Breadcrumbs crumbs={trail} />}
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <MobileBar lang={lang} />
+    <BookingDialog lang={lang} />
+  </body>
+</html>

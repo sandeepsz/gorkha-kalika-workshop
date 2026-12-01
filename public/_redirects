@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects
+/            /en/          301
+/en          /en/          301
+/ne          /ne/          301

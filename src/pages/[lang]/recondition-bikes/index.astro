@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import BikeCard from '@/components/BikeCard.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE, waLink } from '@/config/site';
+import { lp, staticLangPaths, toNeDigits, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { abs } from '@/lib/seo';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const order = { available: 0, reserved: 1, sold: 2 } as const;
+const bikes = (await getCollection('bikes')).sort(
+  (a, b) => order[a.data.status] - order[b.data.status] || b.data.listed.valueOf() - a.data.listed.valueOf(),
+);
+const available = bikes.filter((b) => b.data.status === 'available').length;
+const c = ne
+  ? {
+      title: 'रिकन्डिसन बाइक पोखरा | सेकेन्ड ह्यान्ड बाइक बिक्रीमा',
+      desc: 'पोखरामा जाँचिएका रिकन्डिसन (सेकेन्ड ह्यान्ड) बाइक र स्कुटर। ब्लुबुक क्लियर, सर्भिसिङ गरिएको, उचित मूल्य। ह्वाट्सएपमा सोध्नुहोस्।',
+      eyebrow: 'रिकन्डिसन हाउस',
+      h1: 'पोखरामा रिकन्डिसन बाइक र स्कुटर',
+      lead: `हरेक बाइक जाँचिएको, सर्भिसिङ गरिएको र टेस्ट राइड गरिएको — कागजपत्र प्रस्ट। अहिले ${toNeDigits(available)} वटा उपलब्ध।`,
+      howH: 'किन्ने प्रक्रिया',
+      how: ['मन परेको बाइकबारे ह्वाट्सएप वा फोनमा सोध्नुहोस्।', 'वर्कसपमा आएर हेर्नुहोस् र टेस्ट राइड गर्नुहोस्।', 'कागजपत्र जाँच, भुक्तानी र नामसारीमा हामी सहयोग गर्छौँ।'],
+      notFound: 'खोजेको बाइक छैन?',
+      notFoundP: 'मोडल र बजेट भन्नुहोस् — नयाँ बाइक आउनेबित्तिकै खबर गर्छौँ।',
+      ask: 'मलाई यस्तो बाइक चाहियो: ',
+      listH: 'बिक्रीमा रहेका बाइकहरू',
+    }
+  : {
+      title: 'Recondition Bikes in Pokhara | Second Hand Bikes Nepal',
+      desc: 'Inspected recondition (second-hand) bikes and scooters for sale in Pokhara. Clear bluebook, fully serviced, fair NPR prices. Ask on WhatsApp.',
+      eyebrow: 'Recondition house',
+      h1: 'Recondition Bikes & Scooters for Sale in Pokhara',
+      lead: `Every bike is inspected, serviced and test-ridden, with clear papers. ${available} available right now.`,
+      howH: 'How buying works',
+      how: ['Ask about a bike on WhatsApp or by phone.', 'Visit the workshop to see it and take a test ride.', 'We check the papers together and help with payment and name transfer.'],
+      notFound: 'Can’t find the bike you want?',
+      notFoundP: 'Tell us the model and budget — we will message you as soon as one arrives.',
+      ask: 'Namaste! I am looking for this bike: ',
+      listH: 'Bikes for sale',
+    };
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: bikes.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: abs(lp(lang, `/recondition-bikes/${b.id}/`), Astro.site!),
+    name: b.data.title,
+  })),
+};
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/recondition-bikes/" crumbs={[{ name: t.nav.bikes, path: lp(lang, '/recondition-bikes/') }]} jsonLd={[itemList]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <section aria-labelledby="list-h" class="container-x">
+    <h2 id="list-h" class="sr-only">{c.listH}</h2>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {bikes.map((b, i) => <BikeCard bike={b} lang={lang} priority={i === 0} />)}
+    </div>
+  </section>
+  <section class="container-x mt-16 grid gap-6 md:grid-cols-2">
+    <div class="card p-8">
+      <h2 class="text-4xl">{c.howH}</h2>
+      <ol class="mt-5 grid gap-4">
+        {c.how.map((x, i) => (
+          <li class="flex gap-4"><span class="font-display text-4xl leading-none text-accent">{ne ? toNeDigits(i + 1) : i + 1}</span><span class="text-muted">{x}</span></li>
+        ))}
+      </ol>
+    </div>
+    <div class="card p-8">
+      <h2 class="text-4xl">{c.notFound}</h2>
+      <p class="mt-2 text-muted">{c.notFoundP}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href={waLink(c.ask)} target="_blank" rel="noopener" class="btn-wa"><Icon name="whatsapp" />{t.whatsapp}</a>
+        <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{t.call}</a>
+      </div>
+    </div>
+  </section>
+</Base>

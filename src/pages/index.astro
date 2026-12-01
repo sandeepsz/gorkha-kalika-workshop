@@ -1,0 +1,20 @@
+---
+/**
+ * "/" → "/en/". Cloudflare Pages serves a real 301 from public/_redirects;
+ * this page is only the fallback for other static hosts / local preview.
+ */
+const target = '/en/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gorkha Kalika Workshop — Pokhara</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+  </head>
+  <body style="background:#0f1013;color:#f3f4f6;font-family:sans-serif">
+    <p><a href={target} style="color:#ff7a1a">Gorkha Kalika Workshop — English</a> · <a href="/ne/" style="color:#ff7a1a">नेपाली</a></p>
+  </body>
+</html>

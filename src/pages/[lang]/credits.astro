@@ -1,0 +1,36 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const rows = [
+  ['3D motorcycle & scooter', ne ? 'यही वेबसाइटका लागि कोडबाट बनाइएको (प्रोसिजरल लो–पोली)। कुनै बाहिरी मोडल प्रयोग गरिएको छैन।' : 'Built procedurally in code for this website (low-poly primitives). No third-party model used.', 'Original work'],
+  ['three.js', 'https://threejs.org', 'MIT'],
+  ['React Three Fiber, drei', 'https://pmnd.rs', 'MIT'],
+  ['Teko font — Indian Type Foundry', 'https://fonts.google.com/specimen/Teko', 'SIL OFL 1.1'],
+  ['Mukta font — Ek Type', 'https://fonts.google.com/specimen/Mukta', 'SIL OFL 1.1'],
+  ['Astro', 'https://astro.build', 'MIT'],
+  ['Tailwind CSS', 'https://tailwindcss.com', 'MIT'],
+  [ne ? 'आइकन' : 'Icons', ne ? 'यही वेबसाइटका लागि बनाइएको, Lucide (ISC) बाट प्रेरित' : 'Drawn for this site, inspired by Lucide (ISC)', 'Original / ISC'],
+];
+---
+<Base lang={lang} title={ne ? 'श्रेय | गोरखा कालिका वर्कसप' : 'Credits | Gorkha Kalika Workshop'}
+  description={ne ? 'यो वेबसाइटमा प्रयोग गरिएका ३D मोडल, फन्ट र सफ्टवेयरको श्रेय र लाइसेन्स।' : 'Credits and licences for the 3D models, fonts and open-source software used on this website.'}
+  path="/credits/" crumbs={[{ name: t.credits, path: lp(lang, '/credits/') }]}>
+  <PageHero title={t.credits} />
+  <div class="container-x">
+    <div class="card overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-ink-700 text-steel"><tr><th scope="col" class="p-4">{ne ? 'सामग्री' : 'Asset'}</th><th scope="col" class="p-4">{ne ? 'स्रोत' : 'Source'}</th><th scope="col" class="p-4">{ne ? 'लाइसेन्स' : 'Licence'}</th></tr></thead>
+        <tbody class="divide-y divide-ink-700">
+          {rows.map(([a, s, l]) => <tr><td class="p-4 font-bold">{a}</td><td class="p-4 text-muted">{s.startsWith('http') ? <a class="underline hover:text-accent" href={s} rel="noopener">{s}</a> : s}</td><td class="p-4">{l}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Base>

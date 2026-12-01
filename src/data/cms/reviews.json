@@ -1,0 +1,32 @@
+{
+  "showSampleBadge": true,
+  "items": [
+    {
+      "name_en": "Sample Customer A",
+      "name_ne": "नमुना ग्राहक क",
+      "bike_en": "Pulsar 150",
+      "bike_ne": "पल्सर १५०",
+      "rating": 5,
+      "text_en": "My Pulsar had low pickup for months. They found the clutch problem in 10 minutes and fixed it the same day. Fair price.",
+      "text_ne": "महिनौँदेखि पल्सरको पिकअप कम थियो। १० मिनेटमै क्लचको समस्या पत्ता लगाएर सोही दिन बनाइदिनुभयो। मूल्य पनि ठिक।"
+    },
+    {
+      "name_en": "Sample Customer B",
+      "name_ne": "नमुना ग्राहक ख",
+      "bike_en": "Honda Dio",
+      "bike_ne": "होन्डा डियो",
+      "rating": 5,
+      "text_en": "Quick scooter servicing and they showed me the old belt they replaced. Honest workshop near Prithvi Chowk.",
+      "text_ne": "स्कुटर सर्भिसिङ छिटो भयो, फेरेको पुरानो बेल्ट पनि देखाउनुभयो। पृथ्वीचोक नजिकको इमानदार वर्कसप।"
+    },
+    {
+      "name_en": "Sample Customer C",
+      "name_ne": "नमुना ग्राहक ग",
+      "bike_en": "Royal Enfield Classic 350",
+      "bike_ne": "रोयल इन्फिल्ड क्लासिक ३५०",
+      "rating": 5,
+      "text_en": "Bought a recondition Bullet here. Papers were clear and they helped with the name transfer.",
+      "text_ne": "यहाँबाट रिकन्डिसन बुलेट किनेँ। कागजपत्र प्रस्ट थियो, नामसारीमा पनि सहयोग गर्नुभयो।"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+---
+interface Props { eyebrow?: string; title: string; lead?: string }
+const { eyebrow, title, lead } = Astro.props;
+---
+<section class="relative overflow-hidden">
+  <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
+  <div class="container-x relative pt-8 pb-10 sm:pt-12 sm:pb-14">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="mt-1 max-w-4xl text-5xl sm:text-7xl"><span class="metal-text">{title}</span></h1>
+    {lead && <p class="lead mt-4 max-w-2xl">{lead}</p>}
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,89 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Img from '@/components/Img.astro';
+import Icon from '@/components/Icon.astro';
+import Placeholder from '@/components/Placeholder.astro';
+import BookButton from '@/components/BookButton.astro';
+import { SITE, YEARS_IN_BUSINESS } from '@/config/site';
+import { lp, staticLangPaths, toNeDigits, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { getProprietor, getTeam, teamHasSample } from '@/data/cms';
+import photo from '@/assets/gallery/side-profile.jpg';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const team = getTeam(lang);
+const owner = getProprietor(lang);
+const yrs = ne ? toNeDigits(YEARS_IN_BUSINESS) : YEARS_IN_BUSINESS;
+const since = ne ? toNeDigits(SITE.foundedYear) : SITE.foundedYear;
+const c = ne
+  ? {
+      title: 'हाम्रो बारेमा | गोरखा कालिका वर्कसप, पोखरा',
+      desc: `${yrs}+ वर्षदेखि नयाँबजार, पोखरामा बाइक मर्मत र रिकन्डिसन बाइक किनबेच गर्दै आएको गोरखा कालिका वर्कसपको कथा र मिस्त्रीहरू।`,
+      eyebrow: 'हाम्रो बारेमा',
+      h1: 'पोखराको गोरखा कालिका वर्कसप',
+      lead: `सन् ${since} देखि नयाँबजारमा — इमानदार काम, प्रस्ट मूल्य।`,
+      storyH: 'हाम्रो कथा',
+      story: [
+        `गोरखा कालिका वर्कसप एण्ड रिकन्डिसन हाउस सन् ${since} मा पृथ्वीचोकभन्दा केही माथि, CIT अगाडि एउटा सानो ग्यारेजका रूपमा सुरु भयो। सुरुदेखि नै हाम्रो नियम एउटै छ: पहिले समस्या बुझ्ने, ग्राहकलाई बुझाउने, अनि मात्र काम गर्ने।`,
+        'आज हामी पोखराका हजारौँ ग्राहकको बाइक र स्कुटर सर्भिसिङ गर्छौँ, इन्जिन ओभरहल र डेन्टिङ–पेन्टिङ गर्छौँ, र जाँचिएका रिकन्डिसन बाइक किनबेच गर्छौँ।',
+        'पहाडी बाटो, बर्खाको हिलो र लामो यात्रा — पोखराका राइडरलाई के चाहिन्छ हामीलाई थाहा छ।',
+      ],
+      valuesH: 'हामी के मा विश्वास गर्छौँ',
+      values: [['प्रस्ट मूल्य', 'काम सुरु गर्नुअघि खर्च भनिन्छ, लुकेको शुल्क छैन।'], ['सक्कली पार्टस', 'सक्कली वा विश्वसनीय गुणस्तरका पार्टस मात्र।'], ['टेस्ट राइड', 'हरेक मर्मतपछि सडकमा चलाएर जाँच।']],
+      teamH: 'हाम्रा मिस्त्रीहरू',
+    }
+  : {
+      title: 'About Us | Gorkha Kalika Workshop, Pokhara',
+      desc: `The story and mechanics behind Gorkha Kalika Workshop — repairing bikes and selling recondition bikes in Nayabazar, Pokhara for ${YEARS_IN_BUSINESS}+ years.`,
+      eyebrow: 'About us',
+      h1: 'About Gorkha Kalika Workshop',
+      lead: `In Nayabazar since ${SITE.foundedYear} — honest work and clear prices.`,
+      storyH: 'Our story',
+      story: [
+        `Gorkha Kalika Workshop and Recondition House started in ${SITE.foundedYear} as a small garage just above Prithvi Chowk, opposite CIT. From day one our rule has been simple: understand the problem, explain it to the rider, and only then pick up a spanner.`,
+        'Today we service thousands of bikes and scooters for Pokhara riders, carry out engine overhauls and denting-painting, and buy and sell inspected recondition bikes.',
+        'Hill roads, monsoon mud and long rides to Mustang — we know exactly what Pokhara riders need from their bikes.',
+      ],
+      valuesH: 'What we stand for',
+      values: [['Upfront prices', 'You know the cost before we start. No hidden charges.'], ['Genuine parts', 'Only genuine or trusted-quality parts.'], ['Test ride', 'Every repair is road-tested before handover.']],
+      teamH: 'Meet the mechanics',
+    };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/about/" crumbs={[{ name: t.nav.about, path: lp(lang, '/about/') }]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <section aria-labelledby="story-h" class="container-x grid items-center gap-10 lg:grid-cols-2">
+    <div>
+      <h2 id="story-h" class="h-section">{c.storyH}</h2>
+      <div class="prose-workshop mt-5 text-lg">
+        {c.story.map((p) => <p>{p}</p>)}
+        {owner && <p>{ne ? <>वर्कसप प्रोपराइटर <strong>{owner.name}</strong> आफैँ सञ्चालन गर्नुहुन्छ।</> : <>The workshop is run by its proprietor, <strong>{owner.name}</strong>.</>}</p>}
+      </div>
+      <BookButton lang={lang} class="btn-primary mt-4">{t.book}</BookButton>
+    </div>
+    <div class="card overflow-hidden">
+      <Img src={photo} alt={ne ? 'गोरखा कालिका वर्कसपमा सर्भिसिङ गरिएको मोटरसाइकल' : 'A motorcycle serviced at Gorkha Kalika Workshop'} sizes="(min-width: 1024px) 560px, 100vw" class="aspect-[4/3] h-auto w-full object-cover" />
+    </div>
+  </section>
+  <section aria-labelledby="values-h" class="container-x mt-16">
+    <h2 id="values-h" class="h-section">{c.valuesH}</h2>
+    <ul class="mt-6 grid gap-5 md:grid-cols-3">
+      {c.values.map(([h, p]) => <li class="card p-6"><Icon name="shield" class="h-7 w-7 text-accent" /><h3 class="mt-3 text-3xl">{h}</h3><p class="mt-1 text-muted">{p}</p></li>)}
+    </ul>
+  </section>
+  <section aria-labelledby="team-h" class="container-x mt-16">
+    <h2 id="team-h" class="h-section">{c.teamH}</h2>
+    {teamHasSample && <Placeholder lang={lang} class="mt-4" />}
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {team.map((m) => (
+        <li class="card flex items-center gap-4 p-5">
+          <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-2xl text-accent" aria-hidden="true">{m.initials}</span>
+          <div><h3 class="font-sans text-lg font-bold normal-case">{m.name}</h3><p class="text-sm text-muted">{m.role}</p>{m.sample && <p class="mt-1 text-xs font-bold text-accent">{ne ? 'नमुना' : 'Sample'}</p>}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,40 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import BookButton from '@/components/BookButton.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config/site';
+import { faqs } from '@/data/faq';
+import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import { faqLD } from '@/lib/seo';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const items = faqs[lang];
+const c = ne
+  ? { title: 'प्रश्नोत्तर: पोखरामा बाइक सर्भिसिङ खर्च र अन्य', desc: 'पोखरामा बाइक सर्भिसिङ कति पर्छ? पुरानो बाइक किन्नुहुन्छ? कुन ब्रान्ड बनाउनुहुन्छ? गोरखा कालिका वर्कसपका बारेमा धेरै सोधिने प्रश्नका उत्तर।', eyebrow: 'प्रश्नोत्तर', h1: 'धेरै सोधिने प्रश्नहरू', lead: 'बाइक मर्मत, सर्भिसिङ खर्च, रिकन्डिसन बाइक र हाम्रो वर्कसपबारे छोटो र प्रस्ट उत्तर।', moreH: 'अझै प्रश्न छ?' }
+  : { title: 'FAQ: Bike Servicing Cost in Pokhara & More', desc: 'How much does bike servicing cost in Pokhara? Do you buy used bikes? Which brands do you repair? Clear answers from Gorkha Kalika Workshop.', eyebrow: 'FAQ', h1: 'Frequently Asked Questions', lead: 'Straight answers about bike repair, servicing costs, recondition bikes and our workshop in Pokhara.', moreH: 'Still have a question?' };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/faq/" crumbs={[{ name: t.nav.faq, path: lp(lang, '/faq/') }]} jsonLd={[faqLD(items)]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <div class="container-x">
+    <div class="grid gap-4">
+      {items.map((f, i) => (
+        <section aria-labelledby={`q${i}`} class="card p-6">
+          <h2 id={`q${i}`} class="font-sans text-xl font-bold normal-case">{f.q}</h2>
+          <p class="mt-2 text-muted">{f.a}</p>
+        </section>
+      ))}
+    </div>
+    <section class="card mt-10 flex flex-wrap items-center justify-between gap-5 p-8">
+      <h2 class="text-4xl">{c.moreH}</h2>
+      <div class="flex flex-wrap gap-3">
+        <BookButton lang={lang}>{t.book}</BookButton>
+        <a href={SITE.phoneHref} class="btn-ghost"><Icon name="phone" />{t.callNow}</a>
+      </div>
+    </section>
+  </div>
+</Base>

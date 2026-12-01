@@ -1,0 +1,17 @@
+---
+import { SITE, waLink } from '@/config/site';
+import type { Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+import Icon from './Icon.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const hello = lang === 'ne' ? 'नमस्ते गोरखा कालिका वर्कसप! मलाई जानकारी चाहियो।' : 'Namaste Gorkha Kalika Workshop! I have a question.';
+const item = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-bold';
+---
+<nav aria-label={lang === 'ne' ? 'छिटो सम्पर्क' : 'Quick contact'}
+  class="fixed inset-x-0 bottom-0 z-40 flex border-t border-ink-700 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+  <a href={SITE.phoneHref} class={`${item} text-fg`}><Icon name="phone" class="h-5 w-5 text-accent" />{t.call}</a>
+  <a href={waLink(hello)} class={`${item} border-x border-ink-700 text-fg`} target="_blank" rel="noopener"><Icon name="whatsapp" class="h-6 w-6 text-whatsapp" />{t.whatsapp}</a>
+  <a href={SITE.directionsUrl} class={`${item} text-fg`} target="_blank" rel="noopener"><Icon name="pin" class="h-5 w-5 text-accent" />{t.directions}</a>
+</nav>

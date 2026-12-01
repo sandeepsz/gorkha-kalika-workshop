@@ -1,0 +1,20 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/config/site';
+---
+<Base lang="en" title="Page not found | Gorkha Kalika Workshop" description="This page does not exist. Find bike repair, servicing and recondition bikes at Gorkha Kalika Workshop, Pokhara." path="/404/" noindex>
+  <section class="container-x py-20 text-center">
+    <p class="font-display text-[9rem] leading-none text-accent">404</p>
+    <h1 class="text-5xl sm:text-6xl">Wrong turn — this page broke down</h1>
+    <p class="mt-2 text-2xl text-steel" lang="ne-NP">माफ गर्नुहोस्, यो पेज भेटिएन।</p>
+    <p class="lead mx-auto mt-4 max-w-xl">The link may be old or mistyped. Try one of these instead:</p>
+    <ul class="mt-8 flex flex-wrap justify-center gap-3">
+      <li><a class="btn-primary" href="/en/">Home</a></li>
+      <li><a class="btn-ghost" href="/ne/" lang="ne-NP">गृहपृष्ठ</a></li>
+      <li><a class="btn-ghost" href="/en/services/">Services</a></li>
+      <li><a class="btn-ghost" href="/en/recondition-bikes/">Recondition bikes</a></li>
+      <li><a class="btn-ghost" href={SITE.phoneHref}><Icon name="phone" />Call us</a></li>
+    </ul>
+  </section>
+</Base>

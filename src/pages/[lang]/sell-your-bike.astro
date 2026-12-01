@@ -1,0 +1,95 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE, waLink } from '@/config/site';
+import { lp, staticLangPaths, type Lang } from '@/i18n/utils';
+import { useT } from '@/i18n/ui';
+
+export const getStaticPaths = staticLangPaths;
+const lang = Astro.params.lang as Lang;
+const t = useT(lang);
+const ne = lang === 'ne';
+const c = ne
+  ? {
+      title: 'पुरानो बाइक बेच्नुहोस्, पोखरा | उचित मूल्य',
+      desc: 'पोखरामा पुरानो बाइक वा स्कुटर बेच्नुहोस्। विवरण भर्नुहोस्, ह्वाट्सएपमा पठाउनुहोस् — प्रायः सोही दिन उचित मूल्य र तुरुन्त भुक्तानी।',
+      eyebrow: 'बाइक बेच्नुहोस्',
+      h1: 'पोखरामा आफ्नो पुरानो बाइक बेच्नुहोस्',
+      lead: 'तलको फारम भर्नुहोस् — सबै विवरणसहित ह्वाट्सएप सन्देश तयार हुन्छ। फोटो ह्वाट्सएपमै थप्नुहोस्।',
+      formH: 'बाइकको विवरण',
+      f: { name: 'तपाईंको नाम', phone: 'फोन नम्बर', model: 'ब्रान्ड र मोडल', modelPh: 'जस्तै: होन्डा शाइन १२५', year: 'दर्ता साल', km: 'कति चलेको (कि.मि.)', price: 'चाहेको मूल्य (रु.)', cond: 'अवस्था', notes: 'थप जानकारी', notesPh: 'जस्तै: पहिलो मालिक, ट्याक्स तिरेको, नयाँ टायर' },
+      conds: ['धेरै राम्रो', 'राम्रो', 'ठिकै', 'मर्मत चाहिने'],
+      submit: 'ह्वाट्सएपमा पठाउनुहोस्',
+      photoTip: 'सन्देश पठाएपछि ४–५ वटा फोटो (अगाडि, पछाडि, दुवै साइड, मिटर) पनि पठाउनुहोस्।',
+      whyH: 'हामीलाई किन बेच्ने?',
+      why: ['प्रायः सोही दिन मूल्य', 'नगद वा बैंकमार्फत तुरुन्त भुक्तानी', 'नामसारीको कागजी काममा सहयोग', 'जुनसुकै अवस्थाको बाइक किनिन्छ'],
+      msg: 'नमस्ते गोरखा कालिका वर्कसप! मलाई मेरो बाइक बेच्नु छ।',
+      noJs: 'फारम चलेन? सिधै ह्वाट्सएपमा विवरण र फोटो पठाउनुहोस्:',
+    }
+  : {
+      title: 'Sell Your Bike in Pokhara | Fair Price, Fast Payment',
+      desc: 'Sell your used motorcycle or scooter in Pokhara. Fill in the details, send on WhatsApp and get a fair offer — usually the same day, with instant payment.',
+      eyebrow: 'Sell your bike',
+      h1: 'Sell Your Used Bike or Scooter in Pokhara',
+      lead: 'Fill in the form and we will open WhatsApp with your bike details ready to send. Add photos right there in WhatsApp.',
+      formH: 'Your bike details',
+      f: { name: 'Your name', phone: 'Phone number', model: 'Brand & model', modelPh: 'e.g. Honda Shine 125', year: 'Registration year', km: 'Kilometres driven', price: 'Expected price (NPR)', cond: 'Condition', notes: 'Anything else?', notesPh: 'e.g. 1st owner, tax paid, new tyres' },
+      conds: ['Excellent', 'Good', 'Fair', 'Needs repair'],
+      submit: 'Send on WhatsApp',
+      photoTip: 'After sending, add 4–5 photos (front, back, both sides, odometer).',
+      whyH: 'Why sell to us?',
+      why: ['Offer usually the same day', 'Instant payment by cash or bank', 'Help with name-transfer paperwork', 'We buy bikes in any condition'],
+      msg: 'Namaste Gorkha Kalika Workshop! I want to sell my bike.',
+      noJs: 'Form not working? Send the details and photos straight on WhatsApp:',
+    };
+const labels = JSON.stringify({ ...c.f });
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/sell-your-bike/" crumbs={[{ name: t.nav.sell, path: lp(lang, '/sell-your-bike/') }]}>
+  <PageHero eyebrow={c.eyebrow} title={c.h1} lead={c.lead} />
+  <div class="container-x grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+    <section aria-labelledby="form-h" class="card p-6 sm:p-8">
+      <h2 id="form-h" class="text-4xl">{c.formH}</h2>
+      <form class="mt-6 grid gap-5 sm:grid-cols-2" data-sell-form data-wa={SITE.whatsapp} data-intro={c.msg} data-labels={labels}>
+        <div><label class="label" for="s-name">{c.f.name}</label><input class="field" id="s-name" name="name" autocomplete="name" required maxlength="60" /></div>
+        <div><label class="label" for="s-phone">{c.f.phone}</label><input class="field" id="s-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" /></div>
+        <div class="sm:col-span-2"><label class="label" for="s-model">{c.f.model}</label><input class="field" id="s-model" name="model" placeholder={c.f.modelPh} required maxlength="60" /></div>
+        <div><label class="label" for="s-year">{c.f.year}</label><input class="field" id="s-year" name="year" inputmode="numeric" maxlength="4" pattern="[0-9०-९]{4}" required /></div>
+        <div><label class="label" for="s-km">{c.f.km}</label><input class="field" id="s-km" name="km" inputmode="numeric" maxlength="7" required /></div>
+        <div><label class="label" for="s-price">{c.f.price}</label><input class="field" id="s-price" name="price" inputmode="numeric" maxlength="9" /></div>
+        <div><label class="label" for="s-cond">{c.f.cond}</label>
+          <select class="field" id="s-cond" name="cond">{c.conds.map((x) => <option>{x}</option>)}</select>
+        </div>
+        <div class="sm:col-span-2"><label class="label" for="s-notes">{c.f.notes}</label><textarea class="field" id="s-notes" name="notes" rows="3" placeholder={c.f.notesPh} maxlength="400"></textarea></div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn-wa w-full"><Icon name="whatsapp" class="h-6 w-6" />{c.submit}</button>
+          <p class="mt-3 text-sm text-muted">{c.photoTip}</p>
+        </div>
+      </form>
+      <noscript><p class="mt-4 text-sm text-muted">{c.noJs} <a class="font-bold text-whatsapp underline" href={waLink(c.msg)}>{SITE.phone}</a></p></noscript>
+    </section>
+    <section aria-labelledby="why-h" class="card h-fit p-6 sm:p-8">
+      <h2 id="why-h" class="text-4xl">{c.whyH}</h2>
+      <ul class="mt-5 grid gap-3">
+        {c.why.map((x) => <li class="flex gap-3"><Icon name="check" class="mt-1 h-5 w-5 shrink-0 text-ok" />{x}</li>)}
+      </ul>
+      <a href={SITE.phoneHref} class="btn-ghost mt-6 w-full"><Icon name="phone" />{SITE.phone}</a>
+    </section>
+  </div>
+</Base>
+
+<script>
+  document.addEventListener('submit', (e) => {
+    const form = e.target as HTMLFormElement;
+    if (!form.matches('[data-sell-form]')) return;
+    e.preventDefault();
+    const L = JSON.parse(form.dataset.labels!);
+    const d = new FormData(form);
+    const lines = [form.dataset.intro!];
+    for (const k of ['name', 'phone', 'model', 'year', 'km', 'price', 'cond', 'notes']) {
+      const v = String(d.get(k) ?? '').trim();
+      if (v) lines.push(`${L[k]}: ${v}`);
+    }
+    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+  });
+</script>
